@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Loughnane Concrete Calculator</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    .calc-container {
+      max-width: 600px;
+      margin: 0 auto;
+      border: 2px solid #f5821f;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .calc-container img { max-width: 250px; display: block; margin: 0 auto 20px; }
+    label, select, input { display: block; width: 100%; margin: 8px 0; }
+    .dimensions div { margin-bottom: 12px; }
+    button {
+      padding: 12px;
+      width: 100%;
+      background: #1a237e;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    #result {
+      margin-top: 20px;
+      text-align: center;
+      font-weight: bold;
+      color: #f5821f;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="calc-container">
+    <img src="loughnane-concrete-quarries-logo.png" alt="Loughnane Concrete & Quarries" />
+    <h2 style="text-align:center;color:#1a237e;">Concrete Volume Calculator</h2>
+    <p style="text-align:center;color:#444;">Choose a shape and enter your dimensions in <strong>metres</strong>.</p>
+
+    <label for="shape">Shape:</label>
+    <select id="shape">
+      <option value="rectangle">Rectangle</option>
+      <option value="triangle">Triangle</option>
+      <option value="circle">Circle</option>
+    </select>
+
+    <div class="dimensions" id="dimensions">
+      <!-- Dynamic inputs will load here -->
+    </div>
+
+    <button type="button" onclick="calculateConcrete()">Calculate</button>
+    <div id="result"></div>
+  </div>
+
+<script>
+const dimContainer = document.getElementById('dimensions');
+const shapeSelect = document.getElementById('shape');
+shapeSelect.addEventListener('change', renderInputs);
+renderInputs();
+
+function renderInputs() {
+  dimContainer.innerHTML = '';
+  const s = shapeSelect.value;
+
+  if (s === 'rectangle' || s === 'triangle') {
+    ['Length (m)', 'Width (m)', 'Depth (m)'].forEach(label => {
+      const d = document.createElement('div');
+      d.innerHTML = `<label>${label}:</label><input type="number" id="${label.split(' ')[0].toLowerCase()}" step="any" placeholder="${label}" required />`;
+      dimContainer.appendChild(d);
+    });
+  } else if (s === 'circle') {
+    ['Radius (m)', 'Depth (m)'].forEach(label => {
+      const d = document.createElement('div');
+      d.innerHTML = `<label>${label}:</label><input type="number" id="${label.split(' ')[0].toLowerCase()}" step="any" placeholder="${label}" required />`;
+      dimContainer.appendChild(d);
+    });
+  }
+}
+
+function calculateConcrete() {
+  let volumeM3 = 0;
+  const s = shapeSelect.value;
+
+  if (s === 'rectangle' || s === 'triangle') {
+    const l = parseFloat(document.getElementById('length').value);
+    const w = parseFloat(document.getElementById('width').value);
+    const d = parseFloat(document.getElementById('depth').value);
+    if ([l,w,d].some(isNaN)) return showError();
+    volumeM3 = (s === 'rectangle' ? l * w * d : 0.5 * l * w * d);
+  } else if (s === 'circle') {
+    const r = parseFloat(document.getElementById('radius').value);
+    const dpth = parseFloat(document.getElementById('depth').value);
+    if ([r,dpth].some(isNaN)) return showError();
+    volumeM3 = Math.PI * r * r * dpth;
+  }
+
+  document.getElementById('result').innerHTML =
+    `Estimated Concrete Required:<br>${volumeM3.toFixed(2)} m³ (Cubic Metres)`;
+}
+
+function showError() {
+  document.getElementById('result').innerHTML = "⚠️ Please enter valid numbers.";
+}
+</script>
+</body>
+</html>
